@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1d17" />
+  <meta name="description" content="MULLURKARA OPEN WORLD - Real-world 3D Kerala open-world browser game based on Mullurkkara Grama Panchayat, Thrissur." />
+  <title>MULLURKARA OPEN WORLD</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Mullurkara Open World 3D viewport"></canvas>
+
+  <section id="main-menu" class="menu-overlay" aria-label="Main Menu">
+    <div class="menu-card">
+      <div class="menu-kicker">THRISSUR DISTRICT • KERALA • മുള്ളൂർക്കര</div>
+      <h1 class="menu-title">MULLURKARA<br /><span>OPEN WORLD</span></h1>
+      <p class="menu-desc">Explore verified real-world Mullurkkara Grama Panchayat — roads, building footprints, waterways, hills, railway corridor, and public landmarks. No login required.</p>
+      <div id="loading-panel" class="loading-panel">
+        <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+        <div id="loading-text" class="loading-text">Ready to load Mullurkara world…</div>
+      </div>
+      <div class="menu-actions">
+        <button id="btn-play" class="btn btn-primary" type="button">PLAY</button>
+        <button id="btn-menu-settings" class="btn btn-ghost" type="button">Settings</button>
+        <button id="btn-menu-controls" class="btn btn-ghost" type="button">Controls</button>
+        <button id="btn-menu-about" class="btn btn-ghost" type="button">About</button>
+        <button id="btn-menu-credits" class="btn btn-ghost" type="button">Credits</button>
+      </div>
+      <div id="menu-stats" class="menu-stats">
+        <span>OSM Rel 11339477</span><span>•</span><span>TZ: Asia/Kolkata</span><span>•</span><span>ODbL 1.0</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="hud" class="hud hidden" aria-live="polite">
+    <div class="hud-top-left hud-glass">
+      <div class="hud-row">
+        <strong id="hud-clock" class="hud-clock">--:--:--</strong>
+        <span id="hud-time-badge" class="badge badge-live">IST LIVE</span>
+      </div>
+      <div id="hud-date" class="hud-muted">-- --- ---- • Mullurkara</div>
+      <div class="hud-row">
+        <span id="hud-weather">☀ Sunny 29°C</span>
+        <span id="hud-weather-badge" class="badge">SIMULATED</span>
+      </div>
+      <div id="hud-coords" class="hud-coords">10.70610°N, 76.27170°E</div>
+      <div id="hud-nav-info" class="hud-nav-info hidden"></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="minimap-box" class="hud-glass minimap-box">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+        <div class="minimap-north">N</div>
+      </div>
+      <div class="hud-quick-actions">
+        <button id="hud-btn-map" class="hud-icon-btn" type="button" title="Map (M)">Map</button>
+        <button id="hud-btn-vehicles" class="hud-icon-btn" type="button" title="Vehicles (V)">Vehicles</button>
+        <button id="hud-btn-cam" class="hud-icon-btn" type="button" title="Camera (C)">3rd</button>
+        <button id="hud-btn-pause" class="hud-icon-btn" type="button" title="Menu (Esc)">Menu</button>
+      </div>
+    </div>
+
+    <div id="hud-prompt" class="hud-glass hud-prompt hidden"></div>
+
+    <div class="hud-bottom-right hud-glass">
+      <div class="speed-row">
+        <span id="hud-speed" class="hud-speed">0</span>
+        <span class="hud-unit">km/h</span>
+      </div>
+      <div class="hud-row" style="justify-content:flex-end;gap:8px">
+        <span id="hud-gear" class="gear-pill">ON FOOT</span>
+        <span id="hud-cam-pill" class="badge">3RD</span>
+      </div>
+      <div id="hud-vehicle-name" class="hud-muted" style="text-align:right">Walking</div>
+      <div id="hud-fps" class="hud-fps">-- FPS</div>
+    </div>
+
+    <div id="mobile-controls" class="mobile-controls" aria-label="Touch controls">
+      <div id="joystick-zone" class="joystick-zone"><div class="joystick-base"><div id="joystick-knob" class="joystick-knob"></div></div></div>
+      <div class="mobile-actions">
+        <div class="mobile-row">
+          <button id="m-btn-cam" class="mbtn" type="button">CAM</button>
+          <button id="m-btn-car" class="mbtn mbtn-accent" type="button">CAR</button>
+          <button id="m-btn-map" class="mbtn" type="button">MAP</button>
+        </div>
+        <div id="mobile-drive-btns" class="mobile-row hidden">
+          <button id="m-btn-left" class="mbtn" type="button">◄</button>
+          <button id="m-btn-right" class="mbtn" type="button">►</button>
+          <button id="m-btn-horn" class="mbtn" type="button">HORN</button>
+        </div>
+        <div class="mobile-row">
+          <button id="m-btn-brake" class="mbtn" type="button">BRK</button>
+          <button id="m-btn-gas" class="mbtn mbtn-primary" type="button">GO</button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <dialog id="dialog-map" class="game-dialog dialog-wide">
+    <div class="dialog-header">
+      <div><h2>Mullurkara Real-World Map</h2><span class="hud-muted">OSM Relation 11339477 • Pan/Zoom • Road-network routing</span></div>
+      <div class="row-gap">
+        <button id="map-btn-clear-route" class="btn btn-ghost btn-sm" type="button">Clear Route</button>
+        <button id="map-btn-close" class="btn btn-primary btn-sm" type="button">Close</button>
+      </div>
+    </div>
+    <div class="map-layout">
+      <div class="map-canvas-wrap">
+        <canvas id="fullmap-canvas" width="760" height="580"></canvas>
+        <div class="map-zoom-controls">
+          <button id="map-zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="map-zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="map-recenter" type="button" aria-label="Center on player">⌖</button>
+        </div>
+      </div>
+      <aside class="map-sidebar">
+        <input id="poi-search" type="search" placeholder="Search temple, school, station…" autocomplete="off" />
+        <div id="poi-selected" class="poi-selected hidden"></div>
+        <div id="poi-results" class="poi-results"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-vehicles" class="game-dialog">
+    <div class="dialog-header">
+      <h2>Kerala Vehicle Fleet</h2>
+      <div class="row-gap">
+        <button id="veh-btn-reset" class="btn btn-ghost btn-sm" type="button">Unstuck / Reset</button>
+        <button id="veh-btn-close" class="btn btn-primary btn-sm" type="button">Close</button>
+      </div>
+    </div>
+    <div id="vehicle-grid" class="vehicle-grid"></div>
+  </dialog>
+
+  <dialog id="dialog-pause" class="game-dialog dialog-narrow">
+    <div class="dialog-header"><h2>Paused</h2><button id="pause-btn-resume" class="btn btn-primary btn-sm" type="button">Resume</button></div>
+    <div class="pause-stack">
+      <button id="pause-btn-settings" class="btn btn-ghost" type="button">Settings</button>
+      <button id="pause-btn-controls" class="btn btn-ghost" type="button">Controls</button>
+      <button id="pause-btn-accuracy" class="btn btn-ghost" type="button">Map Accuracy Report</button>
+      <button id="pause-btn-save" class="btn btn-ghost" type="button">Save Progress</button>
+      <button id="pause-btn-menu" class="btn btn-ghost" type="button">Return to Main Menu</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-settings" class="game-dialog">
+    <div class="dialog-header"><h2>Settings</h2><button id="settings-btn-close" class="btn btn-primary btn-sm" type="button">Done</button></div>
+    <div id="settings-body" class="settings-grid"></div>
+  </dialog>
+
+  <dialog id="dialog-info" class="game-dialog">
+    <div class="dialog-header"><h2 id="info-title">Info</h2><button id="info-btn-close" class="btn btn-primary btn-sm" type="button">Close</button></div>
+    <div id="info-body" class="info-body"></div>
+  </dialog>
+
+  <footer class="attrib-bar">© OpenStreetMap contributors (ODbL) · Elevation: AWS Terrain Tiles (Terrarium) · Single-Player</footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
